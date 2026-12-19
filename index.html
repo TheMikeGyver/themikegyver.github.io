@@ -194,6 +194,12 @@ body[class*="pal-"] p,body[class*="pal-"] label{color:var(--sub)}
 [class*="pal-"] .opts button[aria-pressed=true] .sym{color:var(--on)}
 [class*="pal-"] #noage{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 [class*="pal-"] #noage[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.cut{position:relative;width:100%;display:flex;justify-content:center;height:min(54vh,500px);margin-top:0}
+.cut .word{position:absolute;top:20%;left:50%;transform:translateX(-50%);margin:0;font-size:clamp(110px,33vw,250px);z-index:0;white-space:nowrap}
+.cut img{position:relative;z-index:1;height:100%;width:auto;filter:drop-shadow(0 18px 22px rgba(18,18,18,.28))}
+.cut .drip{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);width:58%;height:22px;border-radius:50%;background:var(--acc);opacity:.85;filter:blur(1px);z-index:0}
+.hero0{gap:14px}
+.hero0 p.hint{margin-top:-10px;max-width:none;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;opacity:.75}
 </style>
 </head>
 <body>
@@ -203,9 +209,9 @@ body[class*="pal-"] p,body[class*="pal-"] label{color:var(--sub)}
  <section class="scr on" id="s0">
   <div class="hero0">
    <div class="lab c">Du hast ihn gefunden</div>
-   <div class="word">Mike</div>
-   <div class="solo"><img class="me" src="mike.jpg" alt="Mike"></div>
-   <p class="c">Bevor du Mike kennenlernen darfst, musst du dich beweisen. Drei Fragen. Fast alle bestehen.</p>
+   <div class="cut"><div class="word">Mike</div><img src="mike-cut-start.webp" alt="Mike"><i class="drip"></i></div>
+   <p class="c">Bevor du Mike kennenlernen darfst, musst du dich beweisen. Drei Fragen.</p>
+   <p class="c hint">Hinweis: Fast alle bestehen.</p>
    <button class="pill" data-go="q0">Prüfung starten</button>
   </div>
  </section>
