@@ -20,7 +20,7 @@ html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;transition:background .8s ease}
 h1,h2,.d{font-family:Anton,"Arial Narrow",Impact,sans-serif;font-weight:400;line-height:.95;margin:0;text-transform:uppercase}
 h1{font-size:clamp(56px,17vw,120px)}
-h2{font-size:clamp(30px,8.5vw,52px);line-height:1.02}
+h2{font-size:clamp(28px,7.6vw,48px);line-height:1.02}
 h2::after{content:"";display:block;width:44px;height:4px;background:var(--acc);margin-top:14px}
 h1 em,h2 em{font-style:normal;color:var(--acc)}
 p{margin:0;color:var(--sub)}
@@ -50,6 +50,16 @@ button:active{transform:scale(.985)}
 button:disabled{opacity:.5}
 .say{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 22px;font-size:20px;line-height:1.45}
 .say{border-top:3px solid var(--acc)}
+[hidden]{display:none!important}
+body.lock{height:100svh;overflow:hidden}
+body.lock .wrap{height:calc(100svh - 52px);min-height:0;overflow:hidden}
+.scr .body{margin:auto 0}
+.opts button.out{opacity:0;transform:translateX(-24px);transition:opacity .25s,transform .3s}
+.fade{opacity:0;transition:opacity .25s}
+.say small{display:block;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);margin-bottom:10px;transition:opacity .3s}
+.say .txt{transition:opacity .35s}
+.pop{animation:pop .5s cubic-bezier(.16,1,.3,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .say .d{display:block;font-size:clamp(40px,12vw,60px);margin-bottom:12px;color:var(--acc)}
 .small{font-size:13px;color:var(--sub)}
 /* home */
@@ -134,24 +144,16 @@ footer button{display:inline-flex;width:auto;min-height:44px;background:none;bor
  </section>
 
  <section class="scr" id="sq">
-  <div class="poster"><img id="qi" src="img/3-lamellenrollo.jpg" alt=""></div>
   <div class="body">
    <div class="step"><span id="qn"></span><span class="bar"><i id="qb"></i></span></div>
    <h2 id="qt"></h2>
    <div class="opts" id="qo"></div>
-  </div>
- </section>
-
- <section class="scr" id="sc">
-  <div class="poster"><img id="ci" src="img/3-lamellenrollo.jpg" alt=""></div>
-  <div class="body">
-   <div class="say" id="ct"></div>
-   <button class="go" id="cn"></button>
+   <div class="say" id="ct" hidden></div>
+   <button class="go" id="cn" hidden></button>
   </div>
  </section>
 
  <section class="scr" id="sg">
-  <div class="poster"><img src="img/2-moench.jpg" alt=""></div>
   <div class="body">
    <div class="lab">Bestanden</div>
    <h2>Mike ist beeindruckt. <em>Fast.</em> Eine letzte Sache noch:</h2>
@@ -319,29 +321,51 @@ const REEL=[
  ['3-lamellenrollo','Der Nachbar, den alle wollen','Bekommt mit, wann dein Paket kommt, und nimmt es auch an.'],
  ['5-roter-teppich','Ganz normaler Dienstag','Der rote Teppich ist sein natürlicher Lebensraum.']
 ];
-const QIMG=['3-lamellenrollo','4-feuerrettung','1-astronaut'];
 const FAIL = 'Raus hier. Mike gibt keine Hände, die direkt vom Klo kommen. Geh dir die Finger schrubben und komm dann wieder.';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let qi = 0;
 
-function show(id){$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('#app').classList.toggle('wide',id==='home');window.scrollTo(0,0)}
+function show(id){$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('lock',id!=='home');$('#app').classList.toggle('wide',id==='home');window.scrollTo(0,0)}
 
 function ask(i){
  qi=i;const q=Q[i];
  $('#qn').textContent='Frage '+(i+1)+' / 3';$('#qb').style.width=((i+1)/3*100)+'%';
- $('#qt').textContent=q.t;$('#qi').src=$('#ci').src='img/'+QIMG[i]+'.jpg';
- $('#qo').innerHTML='';
- q.o.forEach((o,j)=>{const b=document.createElement('button');b.textContent=o[0];b.onclick=()=>answer(j);$('#qo').appendChild(b)});
- show('sq');
+ const qt=$('#qt');qt.textContent=q.t;qt.hidden=false;qt.classList.remove('fade');
+ $('#ct').hidden=true;$('#cn').hidden=true;$('#cn').classList.remove('pop');
+ const qo=$('#qo');qo.hidden=false;qo.innerHTML='';
+ q.o.forEach((o,j)=>{const b=document.createElement('button');b.textContent=o[0];b.onclick=()=>answer(j,b);qo.appendChild(b)});
+ if(!$('#sq').classList.contains('on'))show('sq');
+ else{$('#sq').classList.remove('on');void $('#sq').offsetWidth;$('#sq').classList.add('on')}
 }
-function answer(j){
- const c=Q[qi].o[j][1];
- const ct=$('#ct'),cn=$('#cn');
- if(c===null){ct.innerHTML='<span class="d">Durchgefallen.</span>';ct.append(FAIL);cn.textContent='Okay, Hände gewaschen. Nochmal!';cn.onclick=()=>ask(0)}
- else{ct.textContent=c;cn.textContent=qi<2?'Nächste Frage':'Ergebnis zeigen';cn.onclick=()=>qi<2?ask(qi+1):show('sg')}
- show('sc');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function answer(j,btn){
+ const q=Q[qi],c=q.o[j][1],ct=$('#ct'),cn=$('#cn'),qo=$('#qo');
+ [...qo.children].forEach(b=>{b.disabled=true;if(b!==btn)b.classList.add('out')});
+ $('#qt').classList.add('fade');
+ const first=btn.getBoundingClientRect();
+ setTimeout(()=>{
+  $('#qt').hidden=true;qo.hidden=true;
+  ct.innerHTML='';const sm=document.createElement('small');sm.textContent='Deine Antwort';
+  const tx=document.createElement('div');tx.className='txt';tx.textContent=q.o[j][0];
+  ct.append(sm,tx);ct.hidden=false;
+  const last=ct.getBoundingClientRect();
+  const dx=first.left-last.left,dy=first.top-last.top,sx=first.width/last.width,sy=first.height/last.height;
+  if(!still)ct.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')',transformOrigin:'top left'},{transform:'scale(1.04)',offset:.6,transformOrigin:'top left'},{transform:'none',transformOrigin:'top left'}],{duration:620,easing:'cubic-bezier(.16,1,.3,1)'});
+  setTimeout(()=>{
+   tx.style.opacity=0;sm.style.opacity=0;
+   setTimeout(()=>{
+    const h0=ct.offsetHeight;
+    if(c===null){sm.textContent='Durchgefallen';tx.innerHTML='';const d=document.createElement('span');d.className='d';d.textContent='Raus.';tx.append(d,FAIL);cn.textContent='Okay, Hände gewaschen. Nochmal!';cn.onclick=()=>ask(0)}
+    else{sm.textContent=q.o[j][0];tx.textContent=c;cn.textContent=qi<2?'Nächste Frage':'Ergebnis zeigen';cn.onclick=()=>qi<2?ask(qi+1):show('sg')}
+    const h1=ct.offsetHeight;
+    if(!still)ct.animate([{height:h0+'px'},{height:h1+'px'}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'});
+    tx.style.opacity=1;sm.style.opacity=1;
+    cn.hidden=false;cn.classList.add('pop');
+   },still?0:320);
+  },still?0:700);
+ },still?0:260);
 }
 function theme(g){document.body.classList.remove('m','w');if(g)document.body.classList.add(g);document.querySelector('meta[name=theme-color]').content=g==='m'?'#121212':g==='w'?'#2a0530':'#0e0e10';}
 function home(g){theme(g);store.set('mike_g',g);show('home')}
