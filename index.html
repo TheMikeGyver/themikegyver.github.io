@@ -200,6 +200,10 @@ body[class*="pal-"] p,body[class*="pal-"] label{color:var(--sub)}
 .cut .drip{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);width:58%;height:22px;border-radius:50%;background:var(--acc);opacity:.85;filter:blur(1px);z-index:0}
 .hero0{gap:14px}
 .hero0 p.hint{margin-top:-10px;max-width:none;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;opacity:.75}
+.supfig{position:relative;z-index:2;width:min(100vw,440px);margin:calc(clamp(84px,28vw,180px) * -.55) 0 0 max(calc(50% - 50vw),-20px);pointer-events:none}
+.supfig img{position:relative;z-index:1;width:100%;display:block;filter:drop-shadow(0 22px 24px rgba(0,0,0,.45))}
+.supfig .sw{display:none}body.w .supfig .sw{display:block}body.w .supfig .sm{display:none}
+.supfig .drip{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);width:80%;height:26px;border-radius:50%;background:var(--acc);opacity:.75;filter:blur(2px)}
 </style>
 </head>
 <body>
@@ -249,13 +253,13 @@ body[class*="pal-"] p,body[class*="pal-"] label{color:var(--sub)}
   <div class="stage">
    <div class="lab">Das ist</div>
    <h1>Mike</h1>
+   <div class="supfig"><i class="drip"></i><img class="sm" src="mike-sup-m.webp" alt="Mike auf dem SUP"><img class="sw" src="mike-sup-w.webp" alt="Mike auf dem SUP"></div>
   </div>
   <div class="quad">
    <button class="tile t1" data-p="steckbrief"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 2.5-3 4-3s3 1 4 3"/></svg><b>Steckbrief</b><span>Wer ist der Typ?</span><i></i></button>
    <button class="tile t2" data-p="sichtungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><b>Sichtungen</b><span>Wo war er schon?</span><i></i></button>
    <button class="tile t3" data-p="fotos"><i></i><b>Fototagebuch</b><span>Foto mit Mike?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
    <button class="tile t4" data-p="kontakt"><i></i><b>Kontakt</b><span>Na, Interesse?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
-   <div class="ring"><img class="me" src="mike.jpg" alt="Foto von Mike"></div>
   </div>
   <footer><button id="again">Prüfung nochmal machen</button></footer>
  </section>
