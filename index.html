@@ -51,6 +51,11 @@ button:disabled{opacity:.5}
 .say{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 22px;font-size:20px;line-height:1.45}
 .say{border-top:3px solid var(--acc)}
 [hidden]{display:none!important}
+.gl{display:flex;align-items:center;gap:14px}.sym{width:26px;height:26px;color:var(--acc)}
+button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.opts button[aria-pressed=true]::after{border-color:var(--acc);background:radial-gradient(var(--acc) 40%,#0000 45%)}
+.agerow{display:flex;gap:8px}.agerow input{flex:1;min-height:56px}.agerow button{width:auto;flex:none;min-height:56px;font-size:15px;justify-content:center}
+#gnext{margin-top:6px}
 body.lock{height:100svh;overflow:hidden}
 body.lock .wrap{height:calc(100svh - 52px);min-height:0;overflow:hidden}
 .scr .body{margin:auto 0}
@@ -159,9 +164,16 @@ footer button{display:inline-flex;width:auto;min-height:44px;background:none;bor
    <h2>Mike ist beeindruckt. <em>Fast.</em> Eine letzte Sache noch:</h2>
    <p>Du bist ...</p>
    <div class="opts">
-    <button data-g="m">männlich</button>
-    <button data-g="w">weiblich</button>
+    <button data-g="m" aria-pressed="false"><span class="gl"><svg class="sym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="14" r="6"/><path d="M14.5 9.5 20 4M15 4h5v5"/></svg>männlich</span></button>
+    <button data-g="w" aria-pressed="false"><span class="gl"><svg class="sym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="6"/><path d="M12 15v7M9 19h6"/></svg>weiblich</span></button>
    </div>
+   <label for="age">Dein Alter</label>
+   <div class="agerow">
+    <input id="age" type="number" inputmode="numeric" min="12" max="110" placeholder="z. B. 34">
+    <button type="button" id="noage" aria-pressed="false">Keine Angabe</button>
+   </div>
+   <button class="go" id="gnext" disabled>Weiter zu Mike</button>
+   <p class="msg" id="gmsg" aria-live="polite"></p>
   </div>
  </section>
 
@@ -371,7 +383,12 @@ function theme(g){document.body.classList.remove('m','w');if(g)document.body.cla
 function home(g){theme(g);store.set('mike_g',g);show('home')}
 
 $$('[data-go]').forEach(b=>b.onclick=()=>ask(0));
-$$('[data-g]').forEach(b=>b.onclick=()=>home(b.dataset.g));
+let pickG='';
+function gcheck(){const ok=pickG&&($('#age').value.trim()||$('#noage').getAttribute('aria-pressed')==='true');$('#gnext').disabled=!ok}
+$$('[data-g]').forEach(b=>b.onclick=()=>{pickG=b.dataset.g;$$('[data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b));theme(pickG);gcheck()});
+$('#age').oninput=()=>{$('#noage').setAttribute('aria-pressed','false');gcheck()};
+$('#noage').onclick=()=>{const on=$('#noage').getAttribute('aria-pressed')!=='true';$('#noage').setAttribute('aria-pressed',on);if(on)$('#age').value='';gcheck()};
+$('#gnext').onclick=()=>{const a=$('#age').value.trim();if(a&&(+a<12||+a>110)){$('#gmsg').textContent='Na komm, dein echtes Alter bitte.';return}store.set('mike_age',a||'k.A.');home(pickG)};
 $('#again').onclick=()=>{store.del('mike_g');theme('');ask(0)};
 
 // Panels mit Zurück-Taste des Handys
