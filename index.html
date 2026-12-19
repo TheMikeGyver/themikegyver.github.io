@@ -69,6 +69,7 @@ button:disabled{opacity:.5}
 .tile span{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--sub);max-width:9em;line-height:1.35}
 .ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:min(42vw,230px);aspect-ratio:1;border-radius:50%;padding:5px;background:conic-gradient(from 210deg,var(--acc),var(--acc2),var(--acc));box-shadow:0 20px 50px -10px #000,0 0 0 8px var(--bg);pointer-events:none}
 .me{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:4px solid var(--bg)}
+.loc{display:flex;gap:8px}.loc input{flex:1}.loc button{flex:none;width:54px;min-height:50px;padding:0;justify-content:center;background:var(--acc);color:var(--on);border:0;border-radius:12px}.loc button svg{width:24px;height:24px}
 .hi{text-align:center;margin-top:22px}
 .solo{width:min(44vw,200px);aspect-ratio:1;border-radius:50%;padding:4px;background:conic-gradient(from 210deg,var(--acc),var(--acc2),var(--acc));margin-bottom:10px}
 .sec{display:grid;gap:16px;margin-top:44px}
@@ -211,17 +212,22 @@ footer button{display:inline-flex;width:auto;min-height:44px;background:none;bor
 <div class="panel" id="p-sichtungen"><div class="wrap">
  <button class="back" data-close>← Zurück zu Mike</button>
  <h2>Mike-Sichtungen</h2>
- <p><span class="big" id="scount">0</span><br>Mal wurde Mike schon gesichtet. Hier überall.</p>
- <div id="map"></div>
  <div class="card">
-  <b>Du hast Mike gerade gesehen?</b>
-  <p class="small">Dein Handy fragt gleich nach deinem Standort. Er wird nur grob gespeichert (auf etwa 1 km gerundet) und ist dann für alle auf der Karte sichtbar.</p>
+  <b>Wo hast du Mike gesehen?</b>
+  <label for="splace">Ort oder PLZ</label>
+  <div class="loc">
+   <input id="splace" maxlength="80" placeholder="z. B. 79761 oder Waldshut" autocomplete="postal-code">
+   <button type="button" id="sgeo" aria-label="Meinen Standort bestimmen" title="Meinen Standort bestimmen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+  </div>
   <label for="snote">Wo genau? (freiwillig)</label>
   <input id="snote" maxlength="80" placeholder="z. B. an der Kasse bei Rewe">
   <p></p>
-  <button class="go" id="sadd">Ich hab Mike gesehen</button>
+  <button class="go" id="sadd">Sichtung eintragen</button>
   <p class="msg" id="smsg" aria-live="polite"></p>
+  <p class="small">Der Ort wird nur grob gespeichert (auf etwa 1 km gerundet) und ist dann für alle auf der Karte sichtbar.</p>
  </div>
+ <p><span class="big" id="scount">0</span><br>Mal wurde Mike schon gesichtet. Hier überall.</p>
+ <div id="map"></div>
 </div></div>
 
 <!-- Fotos -->
@@ -380,15 +386,33 @@ async function loadSight(){
   if(pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:12});
  }catch(e){$('#smsg').textContent='Die Karte konnte gerade nicht geladen werden.'}
 }
-$('#sadd').onclick=()=>{
+let here=null;
+$('#splace').oninput=()=>{here=null};
+$('#sgeo').onclick=()=>{
  const out=$('#smsg');
- if(!navigator.geolocation){out.textContent='Dein Handy kann leider keinen Standort teilen.';return}
+ if(!navigator.geolocation){out.textContent='Dein Handy kann leider keinen Standort teilen. Gib einfach Ort oder PLZ ein.';return}
  out.textContent='Suche deinen Standort ...';
- navigator.geolocation.getCurrentPosition(async p=>{
-  try{const r=await post({action:'sighting',lat:p.coords.latitude,lng:p.coords.longitude,note:$('#snote').value});
-   if(r.ok){out.textContent=r.demo?'Vorschau: Sichtung würde jetzt gespeichert.':'Eingetragen! Danke, Agent.';$('#snote').value='';loadSight()}else out.textContent=ERR[r.error]||'Hat nicht geklappt.'}
-  catch(e){out.textContent='Keine Verbindung. Versuch es gleich nochmal.'}
- },()=>{out.textContent='Ohne Standort klappt es leider nicht. Du kannst ihn in den Einstellungen deines Browsers erlauben.'},{enableHighAccuracy:false,timeout:15000,maximumAge:60000});
+ navigator.geolocation.getCurrentPosition(p=>{here={lat:p.coords.latitude,lng:p.coords.longitude};$('#splace').value='Mein Standort';out.textContent='Standort gefunden. Jetzt nur noch eintragen.';if(map)map.setView([here.lat,here.lng],12)},
+  ()=>{out.textContent='Standort nicht erlaubt. Gib stattdessen Ort oder PLZ ein.'},{enableHighAccuracy:false,timeout:15000,maximumAge:60000});
+};
+async function geocode(q){
+ const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=de&countrycodes=de,ch,at&q='+encodeURIComponent(q));
+ const j=await r.json();return j[0]?{lat:+j[0].lat,lng:+j[0].lon}:null;
+}
+$('#sadd').onclick=async()=>{
+ const out=$('#smsg'),q=$('#splace').value.trim();
+ let pos=here;
+ if(!pos){
+  if(!q){out.textContent='Gib einen Ort oder eine PLZ ein oder tipp auf das Standort-Symbol.';return}
+  out.textContent='Suche '+q+' ...';
+  try{pos=await geocode(q)}catch(e){}
+  if(!pos){out.textContent='Den Ort finde ich nicht. Probier es mit der PLZ.';return}
+ }
+ $('#sadd').disabled=true;
+ try{const r=await post({action:'sighting',lat:pos.lat,lng:pos.lng,note:$('#snote').value});
+  if(r.ok){out.textContent=r.demo?'Vorschau: Sichtung würde jetzt gespeichert.':'Eingetragen! Danke, Agent.';$('#snote').value='';$('#splace').value='';here=null;loadSight()}else out.textContent=ERR[r.error]||'Hat nicht geklappt.'}
+ catch(e){out.textContent='Keine Verbindung. Versuch es gleich nochmal.'}
+ $('#sadd').disabled=false;
 };
 
 // Fotos
