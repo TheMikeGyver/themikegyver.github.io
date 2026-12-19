@@ -156,6 +156,23 @@ footer{text-align:center;padding-top:28px}
 footer button{display:inline-flex;width:auto;min-height:44px;background:none;border:0;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--sub)}
 .leaflet-popup-content{color:#111}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[class*="pal-"]{--sub:color-mix(in srgb,var(--ink) 74%,transparent);--line:color-mix(in srgb,var(--ink) 24%,transparent);--card:color-mix(in srgb,var(--ink) 9%,transparent);--acc2:var(--ink);color:var(--ink);transition:background .6s ease,color .6s ease}
+body.pal-q1,.panel.pal-q1{--bg:#1F4BFF;--ink:#FFFFFF;--acc:#FF6A13;--on:#FFFFFF;--hf:"Archivo Black",Anton,Impact,sans-serif;background:#1F4BFF}
+body.pal-q2,.panel.pal-q2{--bg:#FF7A1A;--ink:#2A0E05;--acc:#E3242B;--on:#FFFFFF;--hf:"Archivo Black",Anton,Impact,sans-serif;background:#FF7A1A}
+body.pal-q3,.panel.pal-q3{--bg:#5B0E2D;--ink:#FFE3EC;--acc:#3DDC3D;--on:#0F2A0F;--hf:Anton,Anton,Impact,sans-serif;background:#5B0E2D}
+body.pal-cv,.panel.pal-cv{--bg:#0A1F44;--ink:#F5F0E6;--acc:#FF8200;--on:#0A1F44;--hf:Anton,Anton,Impact,sans-serif;background:#0A1F44}
+body.pal-si,.panel.pal-si{--bg:#3B4450;--ink:#EAF4FB;--acc:#FFC72C;--on:#1D2229;--hf:"Archivo Black",Anton,Impact,sans-serif;background:#3B4450}
+body.pal-fo,.panel.pal-fo{--bg:#E4007C;--ink:#FFF4F9;--acc:#D4E157;--on:#2D3312;--hf:Anton,Anton,Impact,sans-serif;background:#E4007C}
+body.pal-ko,.panel.pal-ko{--bg:#FF5FA2;--ink:#3A0010;--acc:#C8102E;--on:#FFFFFF;--hf:"Archivo Black",Anton,Impact,sans-serif;background:#FF5FA2}
+body.pal-kja,.panel.pal-kja{--bg:#22C55E;--ink:#0B2410;--acc:#6B0F2B;--on:#FFFFFF;--hf:"Archivo Black",Anton,Impact,sans-serif;background:#22C55E}
+body.pal-ksch,.panel.pal-ksch{--bg:#E7B0DE;--ink:#400849;--acc:#FF5A1F;--on:#FFFFFF;--hf:Anton,Anton,Impact,sans-serif;background:#E7B0DE}
+body.pal-knein,.panel.pal-knein{--bg:#2B2B2E;--ink:#F3EEE3;--acc:#FF5A1F;--on:#FFFFFF;--hf:Anton,Anton,Impact,sans-serif;background:#2B2B2E}
+body [class*="pal-"] input,body [class*="pal-"] textarea,body[class*="pal-"] input{background:color-mix(in srgb,var(--ink) 8%,transparent);border-color:var(--line);color:var(--ink)}
+[class*="pal-"] h2,[class*="pal-"] .cv dd,[class*="pal-"] .reel figcaption b{color:var(--ink)}
+[class*="pal-"] .say,[class*="pal-"] .card,[class*="pal-"] .quotes li,[class*="pal-"] .reel figure,[class*="pal-"] .opts button,[class*="pal-"] .gal figure{background:var(--card);color:var(--ink)}
+[class*="pal-"] .opts button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+[class*="pal-"] .opts button[aria-pressed=true]::after{border-color:var(--on);background:radial-gradient(var(--on) 40%,#0000 45%)}
+[class*="pal-"] .top{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -218,7 +235,7 @@ footer button{display:inline-flex;width:auto;min-height:44px;background:none;bor
 </div>
 
 <!-- Steckbrief -->
-<div class="panel" id="p-steckbrief"><div class="wrap">
+<div class="panel pal-cv" id="p-steckbrief"><div class="wrap">
  <button class="back" data-close>← Zurück zu Mike</button>
  <h2>Lebenslauf</h2>
  <div class="card">
@@ -247,7 +264,7 @@ footer button{display:inline-flex;width:auto;min-height:44px;background:none;bor
 </div></div>
 
 <!-- Sichtungen -->
-<div class="panel" id="p-sichtungen"><div class="wrap">
+<div class="panel pal-si" id="p-sichtungen"><div class="wrap">
  <button class="back" data-close>← Zurück zu Mike</button>
  <h2>Mike-Sichtungen</h2>
  <div class="card">
@@ -269,7 +286,7 @@ footer button{display:inline-flex;width:auto;min-height:44px;background:none;bor
 </div></div>
 
 <!-- Fotos -->
-<div class="panel" id="p-fotos"><div class="wrap">
+<div class="panel pal-fo" id="p-fotos"><div class="wrap">
  <button class="back" data-close>← Zurück zu Mike</button>
  <h2>Fototagebuch</h2>
  <div class="card">
@@ -290,7 +307,7 @@ footer button{display:inline-flex;width:auto;min-height:44px;background:none;bor
 </div></div>
 
 <!-- Kontakt -->
-<div class="panel" id="p-kontakt"><div class="wrap">
+<div class="panel pal-ko" id="p-kontakt"><div class="wrap">
  <button class="back" data-close>← Zurück zu Mike</button>
  <h2>Bin ich noch in deiner Nähe?</h2>
  <div class="opts" id="kopts">
@@ -363,10 +380,12 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let qi = 0;
 
-function show(id){$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('lock',id!=='home');$('#app').classList.toggle('wide',id==='home');window.scrollTo(0,0)}
+const PALC={q1:'#1F4BFF',q2:'#FF7A1A',q3:'#5B0E2D'};
+function setPal(n){document.body.classList.forEach(c=>{if(c.startsWith('pal-'))document.body.classList.remove(c)});if(n)document.body.classList.add('pal-'+n);const m=document.querySelector('meta[name=theme-color]');if(n&&PALC[n])m.content=PALC[n];else m.content=document.body.classList.contains('w')?'#E7B0DE':'#F6D906'}
+function show(id){if(id!=='sq')setPal('');$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('lock',id!=='home');$('#app').classList.toggle('wide',id==='home');window.scrollTo(0,0)}
 
 function ask(i){
- qi=i;const q=Q[i];
+ qi=i;const q=Q[i];setPal('q'+(i+1));
  $('#qn').textContent='Frage '+(i+1)+' / 3';$('#qb').style.width=((i+1)/3*100)+'%';
  const qt=$('#qt');qt.textContent=q.t;qt.hidden=false;qt.classList.remove('fade');
  $('#ct').hidden=true;$('#cn').hidden=true;$('#cn').classList.remove('pop');
@@ -500,7 +519,7 @@ async function loadPhotos(){
 // Kontakt
 let kans='';
 $$('[data-k]').forEach(b=>b.onclick=()=>{
- kans=b.textContent;const k=b.dataset.k;
+ kans=b.textContent;const k=b.dataset.k;const kp=$('#p-kontakt');['pal-ko','pal-kja','pal-ksch','pal-knein'].forEach(c=>kp.classList.remove(c));kp.classList.add({ja:'pal-kja',scheu:'pal-ksch',nein:'pal-knein'}[k]);$$('[data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b));
  $('#kja').hidden=k!=='ja';$('#kform').hidden=k==='ja';
  $('#kintro').textContent=k==='scheu'?'Verstanden. Hinterlass Mike, wie er dich erreicht. Den Rest übernimmt er.':k==='nein'?'Schade. Hinterlass Mike eine Nachricht, vielleicht lauft ihr euch nochmal über den Weg.':'';
  (k==='ja'?$('#kja'):$('#kform')).scrollIntoView({behavior:'smooth',block:'nearest'});
