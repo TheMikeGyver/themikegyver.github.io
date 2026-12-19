@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Du hast Mike gefunden</title>
 <meta name="description" content="Du hast den Code auf Mikes Pulli gescannt. Bestehe die Prüfung und lerne Mike kennen.">
-<meta name="theme-color" content="#0e0e10">
+<meta name="theme-color" content="#F6D906">
 <meta name="robots" content="noindex">
 <link rel="icon" href="mike.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -101,6 +101,14 @@ body.lock .wrap{height:calc(100svh - 52px);min-height:0;overflow:hidden}
 .me{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:4px solid var(--bg)}
 .loc{display:flex;gap:8px}.loc input{flex:1}.loc button{flex:none;width:54px;min-height:50px;padding:0;justify-content:center;background:var(--acc);color:var(--on);border:0;border-radius:12px}.loc button svg{width:24px;height:24px}
 .hi{text-align:center;margin-top:22px}
+.hero0{margin:auto 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
+.c{text-align:center}
+.word{font-family:var(--hf,Anton),Impact,sans-serif;font-size:clamp(96px,30vw,220px);line-height:.8;text-transform:uppercase;letter-spacing:-.03em;color:var(--ink);margin-top:4px}
+.hero0 .solo{margin:calc(clamp(96px,30vw,220px) * -.42) 0 0;position:relative;width:min(46vw,210px);padding:0;background:none;border:6px solid var(--acc);box-shadow:0 0 0 6px var(--bg)}
+.hero0 p{max-width:30ch;color:var(--sub);font-size:15px}
+.pill{width:auto;min-height:52px;padding:0 30px;border:1.5px solid var(--ink);border-radius:999px;background:none;color:var(--ink);font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;justify-content:center}
+.pill::after{content:"→";letter-spacing:0;font-size:15px}
+.pill:hover{background:var(--ink);color:var(--bg)}
 .solo{width:min(44vw,200px);aspect-ratio:1;border-radius:50%;padding:4px;background:conic-gradient(from 210deg,var(--acc),var(--acc2),var(--acc));margin-bottom:10px}
 .sec{display:grid;gap:16px;margin-top:44px}
 .reel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 4px;scrollbar-width:none}
@@ -155,12 +163,12 @@ footer button{display:inline-flex;width:auto;min-height:44px;background:none;bor
 <div class="wrap" id="app">
 
  <section class="scr on" id="s0">
-  <div class="body" style="padding-top:48px">
+  <div class="hero0">
+   <div class="lab c">Du hast ihn gefunden</div>
+   <div class="word">Mike</div>
    <div class="solo"><img class="me" src="mike.jpg" alt="Mike"></div>
-   <div class="lab">Du hast ihn gefunden</div>
-   <h1>Mike<em>.</em></h1>
-   <p>Bevor du Mike kennenlernen darfst, musst du dich beweisen. Drei Fragen. Keine Angst, fast alle bestehen.</p>
-   <button class="go" data-go="q0">Prüfung starten</button>
+   <p class="c">Bevor du Mike kennenlernen darfst, musst du dich beweisen. Drei Fragen. Fast alle bestehen.</p>
+   <button class="pill" data-go="q0">Prüfung starten</button>
   </div>
  </section>
 
@@ -391,7 +399,7 @@ $$('[data-g]').forEach(b=>b.onclick=()=>{pickG=b.dataset.g;$$('[data-g]').forEac
 $('#age').oninput=()=>{$('#noage').setAttribute('aria-pressed','false');gcheck()};
 $('#noage').onclick=()=>{const on=$('#noage').getAttribute('aria-pressed')!=='true';$('#noage').setAttribute('aria-pressed',on);if(on)$('#age').value='';gcheck()};
 $('#gnext').onclick=()=>{const a=$('#age').value.trim();if(a&&(+a<12||+a>110)){$('#gmsg').textContent='Na komm, dein echtes Alter bitte.';return}store.set('mike_age',a||'k.A.');home(pickG)};
-$('#again').onclick=()=>{store.del('mike_g');theme('');ask(0)};
+$('#again').onclick=()=>{store.del('mike_g');theme('m');ask(0)};
 
 // Panels mit Zurück-Taste des Handys
 function openP(name){$$('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+name));document.body.style.overflow=name?'hidden':'';if(name==='sichtungen')loadSight();if(name==='fotos')loadPhotos();if(name)$('#p-'+name).scrollTop=0}
@@ -531,7 +539,8 @@ $('#rl').onclick=()=>rs(-1);$('#rr').onclick=()=>rs(1);
 
 // Start: wer die Prüfung schon bestanden hat, landet direkt bei Mike
 const g=store.get('mike_g');
-if(location.hash==='#freigabe'){}else if(g==='m'||g==='w'){home(g);route()}else if(location.hash)history.replaceState(null,'',location.pathname);
+if(location.hash==='#freigabe'){}else if(g==='m'||g==='w'){home(g);route()}else{theme('m');document.body.classList.add('lock')}
+if(!(g==='m'||g==='w')&&location.hash&&location.hash!=='#freigabe')history.replaceState(null,'',location.pathname);
 }
 </script>
 </body>
