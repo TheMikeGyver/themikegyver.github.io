@@ -200,11 +200,19 @@ body[class*="pal-"] p,body[class*="pal-"] label{color:var(--sub)}
 .cut .drip{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);width:58%;height:22px;border-radius:50%;background:var(--acc);opacity:.85;filter:blur(1px);z-index:0}
 .hero0{gap:14px}
 .hero0 p.hint{margin-top:-10px;max-width:none;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;opacity:.75}
-.zfig{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;height:118%;pointer-events:none;display:flex;justify-content:center}
+.zfig{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;height:112%;pointer-events:none;display:flex;justify-content:center}
 .zfig img{position:relative;z-index:1;height:100%;width:auto;display:block;filter:drop-shadow(0 18px 22px rgba(0,0,0,.4))}
-#home footer{margin-top:44px}
+#home{gap:0;min-height:0}
+#home.on{display:flex}
+#home .stage{padding:14px 0 0;flex:none;margin-top:auto}
+#home .stage .lab{margin-bottom:4px}
+#home .stage h1{font-size:clamp(60px,min(20vw,11svh),130px)}
+#home .quad{flex:1;min-height:0;max-height:500px;grid-template-rows:1fr 1fr;margin-top:12px}
+#home .tile{min-height:0}
+#home footer{flex:none;margin:22px 0 auto;padding-top:0}
+#home footer button{min-height:36px}
 .zfig .sw{display:none}body.w .zfig .sw{display:block}body.w .zfig .sm{display:none}
-.zfig .drip{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:170%;height:22px;border-radius:50%;background:var(--acc);opacity:.8;filter:blur(1.5px)}
+.zfig .drip{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:min(150%,300px);height:22px;border-radius:50%;background:var(--acc);opacity:.8;filter:blur(1.5px)}
 .xout{opacity:0!important;transform:translateY(-10px);transition:opacity .28s ease,transform .3s ease}
 .rise{animation:rise .5s cubic-bezier(.22,1,.36,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -422,7 +430,7 @@ function setPal(n){document.body.classList.forEach(c=>{if(c.startsWith('pal-'))d
 const PP={m:{steckbrief:'cv',sichtungen:'msi',fotos:'mfo',kontakt:'mko',ja:'kja',scheu:'mksch',nein:'knein'},w:{steckbrief:'wcv',sichtungen:'wsi',fotos:'fo',kontakt:'ko',ja:'wkja',scheu:'wksch',nein:'wknein'}};
 function gk(){return document.body.classList.contains('w')?'w':'m'}
 function ppal(el,k){[...el.classList].forEach(c=>{if(c.startsWith('pal-'))el.classList.remove(c)});el.classList.add('pal-'+k)}
-function show(id){if(id!=='sq')setPal('');$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('lock',id!=='home');$('#app').classList.toggle('wide',id==='home');window.scrollTo(0,0)}
+function show(id){if(id!=='sq')setPal('');$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('lock',true);$('#app').classList.toggle('wide',id==='home');window.scrollTo(0,0)}
 
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function fadeOut(els,cb){els=els.filter(e=>e&&!e.hidden);if(still||!els.length)return cb();els.forEach(e=>{e.classList.remove('rise');e.classList.add('xout')});setTimeout(()=>{els.forEach(e=>e.classList.remove('xout'));cb()},300)}
