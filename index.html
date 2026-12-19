@@ -120,6 +120,7 @@ input::placeholder,textarea::placeholder{color:var(--sub);opacity:.7}
 textarea{min-height:110px;resize:vertical}
 .hp{position:absolute;left:-9999px}
 .pick{border:1px dashed var(--acc);border-radius:14px;min-height:58px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--acc);margin-top:16px}
+.gal>p{grid-column:1/-1}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .gal figure{margin:0;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 .gal img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#0003}
@@ -258,7 +259,7 @@ footer button{display:inline-flex;width:auto;min-height:44px;background:none;bor
   <label for="pby">Dein Name (freiwillig)</label>
   <input id="pby" maxlength="40">
   <p></p>
-  <button class="go" id="psend">Foto an Mike schicken</button>
+  <button class="go" id="psend">Ab ins Fotobuch</button>
   <p class="msg" id="pmsg" aria-live="polite"></p>
  </div>
  <h2 id="ghead">Bisher im Tagebuch</h2>
