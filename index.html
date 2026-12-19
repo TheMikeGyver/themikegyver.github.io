@@ -187,6 +187,13 @@ body.pal-wsi,.panel.pal-wsi{--bg:#CDB8F5;--ink:#2E1046;--acc:#FF5FA2;--on:#FFFFF
 body.pal-wkja,.panel.pal-wkja{--bg:#FF7F6B;--ink:#3A0A12;--acc:#6B0F2B;--on:#FFFFFF;--hf:Anton,Anton,Impact,sans-serif;background:#FF7F6B}
 body.pal-wksch,.panel.pal-wksch{--bg:#B57EDC;--ink:#2A0A3D;--acc:#FF5A1F;--on:#FFFFFF;--hf:Anton,Anton,Impact,sans-serif;background:#B57EDC}
 body.pal-wknein,.panel.pal-wknein{--bg:#5A3D55;--ink:#FBE9F3;--acc:#FF5FA2;--on:#2A0A1F;--hf:Anton,Anton,Impact,sans-serif;background:#5A3D55}
+body.pal-gm,.panel.pal-gm{--bg:#A9C7E8;--ink:#0B1E3A;--acc:#E63B2E;--on:#FFFFFF;--hf:"Archivo Black",Anton,Impact,sans-serif;background:#A9C7E8}
+body.pal-gw,.panel.pal-gw{--bg:#B0125B;--ink:#FFE8F1;--acc:#FFB347;--on:#3A1400;--hf:Anton,Anton,Impact,sans-serif;background:#B0125B}
+body[class*="pal-"]{--sub:color-mix(in srgb,var(--ink) 74%,transparent);--line:color-mix(in srgb,var(--ink) 24%,transparent);--card:color-mix(in srgb,var(--ink) 9%,transparent)}
+body[class*="pal-"] p,body[class*="pal-"] label{color:var(--sub)}
+[class*="pal-"] .opts button[aria-pressed=true] .sym{color:var(--on)}
+[class*="pal-"] #noage{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+[class*="pal-"] #noage[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
 </style>
 </head>
 <body>
@@ -394,7 +401,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let qi = 0;
 
-const PALC={q1:'#1F4BFF',q2:'#FF7A1A',q3:'#5B0E2D'};
+const PALC={q1:'#1F4BFF',q2:'#FF7A1A',q3:'#5B0E2D',gm:'#A9C7E8',gw:'#B0125B'};
 function setPal(n){document.body.classList.forEach(c=>{if(c.startsWith('pal-'))document.body.classList.remove(c)});if(n)document.body.classList.add('pal-'+n);const m=document.querySelector('meta[name=theme-color]');if(n&&PALC[n])m.content=PALC[n];else m.content=document.body.classList.contains('w')?'#E7B0DE':document.body.classList.contains('m')?'#1E1F22':'#F6D906'}
 const PP={m:{steckbrief:'cv',sichtungen:'msi',fotos:'mfo',kontakt:'mko',ja:'kja',scheu:'mksch',nein:'knein'},w:{steckbrief:'wcv',sichtungen:'wsi',fotos:'fo',kontakt:'ko',ja:'wkja',scheu:'wksch',nein:'wknein'}};
 function gk(){return document.body.classList.contains('w')?'w':'m'}
@@ -431,7 +438,7 @@ function home(g){theme(g);store.set('mike_g',g);show('home')}
 $$('[data-go]').forEach(b=>b.onclick=()=>ask(0));
 let pickG='';
 function gcheck(){const ok=pickG&&($('#age').value.trim()||$('#noage').getAttribute('aria-pressed')==='true');$('#gnext').disabled=!ok}
-$$('[data-g]').forEach(b=>b.onclick=()=>{pickG=b.dataset.g;$$('[data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b));theme(pickG);gcheck()});
+$$('[data-g]').forEach(b=>b.onclick=()=>{pickG=b.dataset.g;$$('[data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b));theme(pickG);setPal('g'+pickG);gcheck()});
 $('#age').oninput=()=>{$('#noage').setAttribute('aria-pressed','false');gcheck()};
 $('#noage').onclick=()=>{const on=$('#noage').getAttribute('aria-pressed')!=='true';$('#noage').setAttribute('aria-pressed',on);if(on)$('#age').value='';gcheck()};
 $('#gnext').onclick=()=>{const a=$('#age').value.trim();if(a&&(+a<12||+a>110)){$('#gmsg').textContent='Na komm, dein echtes Alter bitte.';return}store.set('mike_age',a||'k.A.');home(pickG)};
