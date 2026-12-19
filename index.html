@@ -235,8 +235,7 @@ footer button{display:inline-flex;width:auto;min-height:44px;background:none;bor
  <button class="back" data-close>← Zurück zu Mike</button>
  <h2>Fototagebuch</h2>
  <div class="card">
-  <b>Mach ein Foto mit Mike</b>
-  <p class="small">Mike schaut sich jedes Foto zuerst an. Erst wenn er es freigibt, sehen es alle hier.</p>
+  <b>Mach ein Foto von oder mit Mike</b>
   <label class="pick" for="pfile">Foto machen oder auswählen</label>
   <input id="pfile" class="hp" type="file" accept="image/*">
   <img class="prev" id="pprev" alt="" hidden>
@@ -431,7 +430,7 @@ $('#psend').onclick=async()=>{
  const out=$('#pmsg');if(!photo){out.textContent='Erst ein Foto auswählen.';return}
  out.textContent='Wird hochgeladen ...';$('#psend').disabled=true;
  try{const r=await post({action:'photo',image:photo,text:$('#ptext').value,by:$('#pby').value});
-  if(r.ok){notify('Neues Foto für dein Fototagebuch',{'Von':$('#pby').value||'unbekannt','Text':$('#ptext').value||'-','Freigeben':SITE+'#freigabe'});out.textContent='Danke! Mike schaut es sich an. Sobald er es freigibt, taucht es hier auf.';photo=null;$('#pfile').value='';$('#ptext').value='';$('#pprev').hidden=true}else out.textContent=ERR[r.error]||'Hat nicht geklappt.'}
+  if(r.ok){notify('Neues Foto für dein Fototagebuch',{'Von':$('#pby').value||'unbekannt','Text':$('#ptext').value||'-','Freigeben':SITE+'#freigabe'});out.textContent='Danke! Dein Foto taucht bald hier im Tagebuch auf.';photo=null;$('#pfile').value='';$('#ptext').value='';$('#pprev').hidden=true}else out.textContent=ERR[r.error]||'Hat nicht geklappt.'}
  catch(e){out.textContent='Keine Verbindung. Versuch es gleich nochmal.'}
  $('#psend').disabled=false;
 };
