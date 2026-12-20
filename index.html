@@ -221,17 +221,16 @@ body.m [data-k="scheu"]{display:none!important}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 #sq{animation:none}#sq .step{transition:opacity .3s}
 #sq .opts button{transition:background-color .25s ease,color .25s ease,border-color .25s ease,opacity .3s ease}
-.qbg{position:fixed;left:0;right:0;bottom:0;height:clamp(170px,calc(100svh - 500px),44svh);z-index:0;pointer-events:none;opacity:0;transition:opacity .4s ease}
-.qbg img{position:absolute;bottom:0;opacity:0;transform:translateY(24px);transition:opacity .5s ease,transform .6s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 -6px 24px rgba(0,0,0,.25))}
-.qbg .q1{left:50%;transform:translateX(-40%);height:100%;max-width:none}
-body.qs1 .qbg .q1{transform:translateX(-40%)!important}
-.qbg .q2{right:-4%;height:100%;max-width:none}
-.qbg .q3{left:50%;transform:translateX(-50%);height:100%;max-width:none;bottom:-2%}
-body.qs3 .qbg .q3{transform:translateX(-50%)!important}
+.qbg{position:fixed;left:0;right:0;bottom:0;height:var(--qh,0px);z-index:0;pointer-events:none;opacity:0;transition:opacity .4s ease,height .5s cubic-bezier(.22,1,.36,1)}
+.qbg img{position:absolute;bottom:0;height:100%;width:auto;max-width:none;opacity:0;transform:translateY(30px);transition:opacity .55s ease,transform .7s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 4px 10px rgba(0,0,0,.16))}
+.qbg .q1{right:0;max-height:calc(108vw / 1.507)}
+.qbg .q2{right:0;max-height:calc(88vw / .669)}
+.qbg .q3{left:0;max-height:calc(100vw / 1.258)}
 body.qs .qbg{opacity:1}
+body.qhide .qbg{opacity:0}
 body.qs1 .qbg .q1,body.qs2 .qbg .q2,body.qs3 .qbg .q3{opacity:1;transform:none}
 #app{position:relative;z-index:1}
-#sq .body{margin:6svh 0 auto}
+#sq .body{margin:5svh 0 auto}
 #sq .opts button,#sq .say{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:color-mix(in srgb,var(--bg) 62%,transparent)}
 </style>
 </head>
@@ -451,6 +450,8 @@ function show(id){if(id!=='sq'){setPal('');document.body.classList.remove('qs','
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function fadeOut(els,cb){els=els.filter(e=>e&&!e.hidden);if(still||!els.length)return cb();els.forEach(e=>{e.classList.remove('rise');e.classList.add('xout')});setTimeout(()=>{els.forEach(e=>e.classList.remove('xout'));cb()},300)}
 function rise(el,d){el.classList.remove('rise');el.style.animationDelay=(d||0)+'ms';void el.offsetWidth;el.classList.add('rise')}
+function fitQ(){if(!$('#sq').classList.contains('on'))return;let b=0;['#qt','#qo','#ct','#cn','.step'].forEach(q=>{const e=$(q);if(e&&!e.hidden){const r=e.getBoundingClientRect();if(r.height)b=Math.max(b,r.bottom)}});const h=Math.round(innerHeight-b-18);document.body.style.setProperty('--qh',Math.max(h,0)+'px');document.body.classList.toggle('qhide',h<150)}
+addEventListener('resize',fitQ);
 function ask(i){
  const sq=$('#sq'),on=sq.classList.contains('on');
  const render=()=>{
@@ -461,6 +462,7 @@ function ask(i){
   const qo=$('#qo');qo.hidden=false;qo.innerHTML='';
   q.o.forEach((o,j)=>{const b=document.createElement('button');b.textContent=o[0];b.onclick=()=>answer(j,b);qo.appendChild(b)});
   if(!on)show('sq');
+  fitQ();
   if(!still){rise(qt,on?60:0);[...qo.children].forEach((b,j)=>rise(b,(on?140:120)+j*70))}
  };
  if(on)fadeOut([$('#qt'),$('#qo'),$('#ct'),$('#cn')],render);else render();
@@ -475,6 +477,7 @@ function answer(j,btn){
   if(c===null){sm.textContent='Durchgefallen';const d=document.createElement('span');d.className='d';d.textContent='Raus.';tx.append(d,FAIL);cn.textContent='Okay, Hände gewaschen. Nochmal!';cn.onclick=()=>ask(0)}
   else{sm.textContent='Deine Antwort: '+q.o[j][0];tx.textContent=c;cn.textContent=qi<2?'Nächste Frage':'Ergebnis zeigen';cn.onclick=()=>qi<2?ask(qi+1):fadeOut([ct,cn],()=>show('sg'))}
   ct.append(sm,tx);ct.hidden=false;cn.hidden=false;
+  fitQ();
   if(!still){rise(ct,0);rise(cn,140)}
  }),still?0:420);
 }
